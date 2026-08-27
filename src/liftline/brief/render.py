@@ -60,7 +60,11 @@ def render_markdown(inputs: BriefInputs) -> str:
         lines += ["", "## Scenario"]
         lines.append(f"- {inputs.scenario.get('name')}")
         lines.append(f"- Δ net {_sgd(int(inputs.scenario.get('delta_net_minor') or 0))}")
-        lines.append(f"- Δ lift {float(inputs.scenario.get('delta_lift') or 0):.3f}")
+        lines.append(f"- Δ contribution {_sgd(int(inputs.scenario.get('delta_contribution_minor') or 0))}")
+        mer = inputs.scenario.get("scenario_mer")
+        lines.append(f"- Scenario MER {mer if mer is not None else 'n/a'}")
+        icac = inputs.scenario.get("icac")
+        lines.append(f"- iCAC {icac if icac is not None else 'n/a'}")
     lines += ["", "## Alerts", f"- Count: {len(inputs.alerts)}"]
     for alert in inputs.alerts:
         lines.append(f"- [{alert.get('severity')}] {alert.get('title')}")

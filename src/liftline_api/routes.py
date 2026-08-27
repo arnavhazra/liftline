@@ -132,14 +132,18 @@ def run_scenario(body: ScenarioBody) -> dict[str, Any]:
     }
     points = [ChannelPoint(ch, amt, amt, 10) for ch, amt in spend.items()]
     mix = shift_mix(points, body.source, body.destination, body.fraction)
+    sc = view["experiments"].get("synthetic_control") or {}
+    treated = view["experiments"].get("treatment") or []
+    pre_end = int(view["experiments"].get("pre_end") or 15)
+    pre_mean = (sum(treated[:pre_end]) / pre_end) if treated else 1.0
     result = evaluate_scenario(
         name=f"shift {int(body.fraction * 100)}% {body.source} → {body.destination}",
         allocation=Allocation(mix=mix, total=sum(mix.values()), notes=["console"]),
         orders=ws.orders,
         current_spend=spend,
-        treatment=ws.treatment,
-        control=ws.control,
-        lift_scale={body.destination: 0.08, body.source: -0.04},
+        att=float(sc.get("att") or 0.0),
+        pre_mean=pre_mean,
+        treated_channel=body.source,
     )
     return {"baseline": view["scenarios"]["shift"], "requested": result.as_dict()}
 

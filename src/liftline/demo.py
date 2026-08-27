@@ -417,6 +417,9 @@ def workspace_view(ws: Workspace) -> dict[str, Any]:
     )
     greedy = greedy_allocate(points, cons)
     shifted = shift_mix(points, "meta", "shopee", 0.2)
+    pre_mean = (
+        sum(ws.treatment[:HARBOR_PRE_END]) / HARBOR_PRE_END if ws.treatment else 1.0
+    )
     scenario = evaluate_scenario(
         name="shift 20% Meta → Shopee",
         allocation=Allocation(mix=shifted, total=sum(shifted.values()), notes=["slider"]),
@@ -427,9 +430,9 @@ def workspace_view(ws: Workspace) -> dict[str, Any]:
             "lazada": 25_000,
             "shopify": 30_000,
         },
-        treatment=ws.treatment or [1.0],
-        control=ws.control or [1.0],
-        lift_scale={"shopee": 0.08, "meta": -0.04},
+        att=sc_estimate.lift if sc_estimate else 0.0,
+        pre_mean=pre_mean,
+        treated_channel="meta",
     )
     snap = ws.store.snapshot(limit=80)
     brief = render_json(
