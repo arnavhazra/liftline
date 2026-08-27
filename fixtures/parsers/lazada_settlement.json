@@ -1,0 +1,23 @@
+{
+  "data": [
+    {
+      "order_id": "LZ2607010001",
+      "currency": "MYR",
+      "fee_currency": "SGD",
+      "gross": "120.00",
+      "commission": "2.40",
+      "shipping_fee": "1.10",
+      "seller_voucher": "0.50",
+      "payment_fee": "0.80",
+      "withholding_tax": "0.30",
+      "net_payout": "110.00",
+      "country": "MY",
+      "payout_date": "2026-07-09",
+      "buyer_hash": "sha256:dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd"
+    },
+    {
+      "gross": "9.00",
+      "currency": "SGD"
+    }
+  ]
+}

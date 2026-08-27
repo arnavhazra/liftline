@@ -1,0 +1,27 @@
+{
+  "error": "",
+  "message": "",
+  "request_id": "harbor-shopee-001",
+  "sign": "0123456789abcdef0123456789abcdef",
+  "response": {
+    "payout_list": [
+      {
+        "order_sn": "SP2607010001",
+        "currency": "SGD",
+        "escrow_amount": "54.20",
+        "payout_amount": "41.10",
+        "commission_fee": "6.50",
+        "actual_shipping_fee": "3.20",
+        "voucher_from_seller": "2.00",
+        "buyer_transaction_fee": "1.40",
+        "region": "SG",
+        "payout_date": "2026-07-08",
+        "buyer_user_hash": "sha256:cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"
+      },
+      {
+        "currency": "SGD",
+        "payout_amount": "10.00"
+      }
+    ]
+  }
+}

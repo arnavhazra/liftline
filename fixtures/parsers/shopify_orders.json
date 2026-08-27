@@ -1,0 +1,30 @@
+{
+  "data": {
+    "orders": {
+      "edges": [
+        {
+          "cursor": "eyJvIjoiMSJ9",
+          "node": {
+            "id": "gid://shopify/Order/1001",
+            "createdAt": "2026-07-01T04:11:00Z",
+            "totalPriceSet": {"shopMoney": {"amount": "88.00", "currencyCode": "SGD"}},
+            "refunds": [
+              {
+                "totalRefundedSet": {"shopMoney": {"amount": "8.00", "currencyCode": "SGD"}}
+              }
+            ],
+            "emailHash": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "phoneHash": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+            "shippingAddress": {"countryCode": "SG"},
+            "lineItemCount": 2
+          }
+        },
+        {
+          "cursor": "bad",
+          "node": {"id": "gid://shopify/Order/1002"}
+        }
+      ],
+      "pageInfo": {"hasNextPage": true, "endCursor": "eyJvIjoiMiJ9"}
+    }
+  }
+}
