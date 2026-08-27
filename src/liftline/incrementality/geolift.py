@@ -100,3 +100,25 @@ def synthetic_control_lift(
         pre_rmse=fit.pre_rmse,
     )
     return estimate, fit
+
+
+def holdout_design(
+    control: list[float],
+    *,
+    n_treatment: int,
+    n_control: int,
+    target_att: float,
+) -> dict[str, float | int | bool]:
+    """Is this geo split powered? MDE vs target ATT, plus geos needed at 80% power."""
+    from liftline.incrementality.power import geos_for_mde, mde
+
+    estimated = mde(control, n_treatment=n_treatment, n_control=n_control)
+    needed = geos_for_mde(control, target_att)
+    return {
+        "mde": round(estimated, 6),
+        "geos_needed": needed,
+        "n_treatment": n_treatment,
+        "n_control": n_control,
+        "target_att": round(target_att, 6),
+        "powered": bool(target_att >= estimated),
+    }
