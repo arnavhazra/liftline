@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { formatLift, formatRungs, sgd, waterfallHeadline } from "./format";
+import { formatLift, formatRungs, reconCsv, sgd, waterfallCsv, waterfallHeadline } from "./format";
 
 describe("waterfall view-model", () => {
   it("labels rungs and formats SGD minors", () => {
@@ -39,5 +39,42 @@ describe("lift view-model", () => {
     });
     expect(view.decisive).toBe(true);
     expect(view.point).toBe("8.200");
+  });
+});
+
+describe("csv export", () => {
+  it("emits a waterfall header and every payout", () => {
+    const csv = waterfallCsv([
+      {
+        order_id: "SP1",
+        channel: "shopee",
+        currency: "SGD",
+        net_minor: 4110,
+        fees_minor: 1310,
+        captured_date: "2026-06-13",
+        rungs: [],
+      },
+    ]);
+    expect(csv.split("\n")[0]).toContain("order_id");
+    expect(csv).toContain("SP1");
+    expect(csv).toContain("4110");
+  });
+
+  it("emits recon contribution columns", () => {
+    const csv = reconCsv([
+      {
+        date: "2026-06-13",
+        channel: "meta",
+        spend_minor: 5600,
+        gmv_minor: 0,
+        net_payout_minor: 0,
+        fees_minor: 0,
+        contribution_minor: -5600,
+        mer: 0,
+        unexplained_minor: 0,
+      },
+    ]);
+    expect(csv).toContain("contribution_minor");
+    expect(csv).toContain("-5600");
   });
 });

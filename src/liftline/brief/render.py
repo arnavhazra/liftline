@@ -19,6 +19,8 @@ class BriefInputs:
     ledger_count: int
     last_hash: str
     scenario: dict[str, Any] | None = None
+    recon: dict[str, Any] | None = None
+    design: dict[str, Any] | None = None
 
 
 def _sgd(minor: int) -> str:
@@ -43,10 +45,18 @@ def render_markdown(inputs: BriefInputs) -> str:
         lines.append(f"- {ch}: {_sgd(minor)}")
     lines += ["", "## Incrementality"]
     lift = inputs.lift
+    method = lift.get("method") or "synthetic_control"
     lines.append(
-        f"- Geo-lift: {lift.get('lift', 0):.3f} "
-        f"(CI {lift.get('ci_low', 0):.3f} … {lift.get('ci_high', 0):.3f})"
+        f"- Synthetic-control ATT: {lift.get('lift', 0):.3f} "
+        f"(p={lift.get('p_value', 'n/a')}; CI {lift.get('ci_low', 0):.3f} … {lift.get('ci_high', 0):.3f}; method {method})"
     )
+    if inputs.design:
+        powered = "powered" if inputs.design.get("powered") else "underpowered"
+        lines.append(
+            f"- MDE {inputs.design.get('mde', 'n/a')} on "
+            f"{inputs.design.get('n_treatment')}/{inputs.design.get('n_control')} geos · "
+            f"{inputs.design.get('geos_needed')} geos/arm needed · {powered}"
+        )
     lines.append(f"- CUPED adjusted mean: {lift.get('cuped_adjusted_mean', 'n/a')}")
     lines.append(f"- DiD: {lift.get('did', 'n/a')}")
     lines += ["", "## Pacing"]
@@ -65,6 +75,14 @@ def render_markdown(inputs: BriefInputs) -> str:
         lines.append(f"- Scenario MER {mer if mer is not None else 'n/a'}")
         icac = inputs.scenario.get("icac")
         lines.append(f"- iCAC {icac if icac is not None else 'n/a'}")
+    if inputs.recon:
+        tot = inputs.recon.get("totals") or {}
+        lines += ["", "## Recon"]
+        lines.append(f"- Contribution {_sgd(int(tot.get('contribution_minor') or 0))}")
+        mer = tot.get("mer")
+        lines.append(f"- MER {mer if mer is not None else 'n/a'}")
+        lines.append(f"- Unexplained {_sgd(int(tot.get('unexplained_minor') or 0))}")
+        lines.append(f"- Gap rows {len(inputs.recon.get('gap_rows') or [])}")
     lines += ["", "## Alerts", f"- Count: {len(inputs.alerts)}"]
     for alert in inputs.alerts:
         lines.append(f"- [{alert.get('severity')}] {alert.get('title')}")

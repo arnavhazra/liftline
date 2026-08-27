@@ -13,6 +13,7 @@ export default defineConfig({
       "/ledger": "http://127.0.0.1:8477",
       "/identity": "http://127.0.0.1:8477",
       "/waterfall": "http://127.0.0.1:8477",
+      "/recon": "http://127.0.0.1:8477",
       "/experiments": "http://127.0.0.1:8477",
       "/pacing": "http://127.0.0.1:8477",
       "/scenarios": "http://127.0.0.1:8477",

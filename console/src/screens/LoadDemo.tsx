@@ -15,7 +15,7 @@ export function LoadDemoScreen({
       <h1>Load demo</h1>
       <p className="lede">
         Seed Harbor & Co — synthetic SEA D2C plus Shopee/Lazada, 45 days, four channels. No API keys.
-        After seed, open Waterfall, Experiments, and Pacing.
+        After seed, open Recon, then a payout on Waterfall, then Experiments for the synthetic-control overlay.
       </p>
       <div className="row">
         <button className="act primary" disabled={busy} onClick={onSeed} type="button">
