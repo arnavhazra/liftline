@@ -91,6 +91,7 @@ def cascade(
             raise ValueError(f"negative rung {name}")
         running -= deduction
         rungs.append(WaterfallRung(name, deduction, running))
+    # Negative net is a clawback (refunds/fees exceeding gross), not a skipped rung.
     rungs.append(WaterfallRung("net_payout", running, running))
     names = [r.name for r in rungs]
     if names != list(RUNGS):

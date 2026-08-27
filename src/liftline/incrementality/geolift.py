@@ -40,9 +40,13 @@ class GeoLiftEstimate:
 def estimate_geo_lift(treatment: list[float], control: list[float], z: float = 1.96) -> GeoLiftEstimate:
     if not treatment or not control:
         raise ValueError("treatment and control series must be non-empty")
+    # Unequal lengths are valid (short control holdout); do not silently truncate.
     mu_t, mu_c = mean(treatment), mean(control)
     lift = mu_t - mu_c
-    rel = lift / mu_c if mu_c else 0.0
+    if mu_c == 0:
+        rel = 0.0
+    else:
+        rel = lift / mu_c
     se = se_diff(treatment, control)
     return GeoLiftEstimate(
         lift=lift,

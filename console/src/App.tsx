@@ -1,18 +1,15 @@
 import { useCallback, useMemo, useState } from "react";
-import { api, type Tool, type WorkspaceView } from "./api";
+import { TOOLS, TOOL_LABEL, api, type Tool, type WorkspaceView } from "./api";
+import { AlertsScreen } from "./screens/Alerts";
+import { BriefScreen } from "./screens/Brief";
+import { ExperimentsScreen } from "./screens/Experiments";
+import { IdentityScreen } from "./screens/Identity";
 import { IngestScreen } from "./screens/Ingest";
 import { LedgerScreen } from "./screens/Ledger";
 import { LoadDemoScreen } from "./screens/LoadDemo";
+import { PacingScreen } from "./screens/Pacing";
+import { ScenariosScreen } from "./screens/Scenarios";
 import { WaterfallScreen } from "./screens/Waterfall";
-
-const PARTIAL: Tool[] = ["load-demo", "ingest", "ledger", "waterfall"];
-
-const LABEL: Record<string, string> = {
-  "load-demo": "Load demo",
-  ingest: "Ingest",
-  ledger: "Ledger",
-  waterfall: "Waterfall",
-};
 
 export default function App() {
   const [tool, setTool] = useState<Tool>("load-demo");
@@ -53,10 +50,22 @@ export default function App() {
         return <IngestScreen view={view} onIngested={refresh} />;
       case "ledger":
         return <LedgerScreen view={view} />;
+      case "identity":
+        return <IdentityScreen view={view} />;
       case "waterfall":
         return <WaterfallScreen view={view} />;
+      case "experiments":
+        return <ExperimentsScreen view={view} />;
+      case "pacing":
+        return <PacingScreen view={view} />;
+      case "scenarios":
+        return <ScenariosScreen view={view} onRan={refresh} />;
+      case "alerts":
+        return <AlertsScreen view={view} onJump={setTool} />;
+      case "brief":
+        return <BriefScreen view={view} />;
       default:
-        return <p className="lede">This tool lands in the next slice.</p>;
+        return null;
     }
   }, [tool, view, busy, seed, refresh]);
 
@@ -67,14 +76,14 @@ export default function App() {
           Liftline
           <span>ops console</span>
         </div>
-        {PARTIAL.map((id) => (
+        {TOOLS.map((id) => (
           <button
             key={id}
             className={tool === id ? "active" : ""}
             onClick={() => setTool(id)}
             type="button"
           >
-            {LABEL[id]}
+            {TOOL_LABEL[id]}
           </button>
         ))}
         <p className="status">{busy ? "working…" : view ? "harbor seeded" : "empty workspace"}</p>

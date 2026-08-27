@@ -47,6 +47,10 @@ class IllegalPacingTransition(Exception):
 
 
 def classify(plan: BudgetPlan, *, circuit_open: bool = False) -> PacingState:
+    """Map spent vs even-pace line onto an explicit state.
+
+    behind: spent/even < 0.85; overspend: spent/even > 1.12; exhausted: spent >= budget.
+    """
     if circuit_open:
         return PacingState.CIRCUIT_OPEN
     if plan.spent_minor >= plan.budget_minor:
@@ -56,12 +60,18 @@ def classify(plan: BudgetPlan, *, circuit_open: bool = False) -> PacingState:
     even = plan.even_pace_line()
     if even <= 0:
         return PacingState.ON_TRACK
-    ratio = plan.spent_minor / even
+    ratio = _pace_ratio(plan.spent_minor, even)
     if ratio > OVERSPEND_RATIO:
         return PacingState.OVERSPEND
     if ratio < BEHIND_RATIO:
         return PacingState.BEHIND
     return PacingState.ON_TRACK
+
+
+def _pace_ratio(spent_minor: int, even_minor: int) -> float:
+    if even_minor <= 0:
+        return 0.0
+    return spent_minor / even_minor
 
 
 @dataclass

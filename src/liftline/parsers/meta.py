@@ -2,11 +2,14 @@
 
 from __future__ import annotations
 
+import re
 from typing import Any
 
 from liftline.money import parse_major
 from liftline.parsers.common import ParseResult, ParserState, require_list, require_mapping
 from liftline.types import Channel
+
+_ISO_DATE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
 
 
 class MetaInsightsParser:
@@ -62,6 +65,11 @@ class MetaInsightsParser:
                 path,
                 row,
                 ParserState.ROW,
+            )
+            return None
+        if not _ISO_DATE.match(str(date_start)):
+            result.quarantine_row(
+                self.source, "bad_date_start", path, row, ParserState.ROW
             )
             return None
         try:
