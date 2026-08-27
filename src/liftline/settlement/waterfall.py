@@ -25,6 +25,15 @@ class WaterfallResult:
     rungs: list[WaterfallRung]
     net_minor: int
     reporting_currency: str = REPORTING_CURRENCY
+    captured_date: str | None = None
+
+    @property
+    def fees_minor(self) -> int:
+        return sum(r.minor for r in self.rungs if r.name in DEDUCTION_RUNGS)
+
+    @property
+    def gross_minor(self) -> int:
+        return self.rungs[0].minor if self.rungs else 0
 
     def as_dict(self) -> dict[str, Any]:
         return {
@@ -33,6 +42,8 @@ class WaterfallResult:
             "currency": self.currency,
             "reporting_currency": self.reporting_currency,
             "net_minor": self.net_minor,
+            "fees_minor": self.fees_minor,
+            "captured_date": self.captured_date,
             "rungs": [
                 {"name": r.name, "minor": r.minor, "running_minor": r.running_minor} for r in self.rungs
             ],
@@ -67,6 +78,7 @@ def cascade(
     currency: str,
     overrides: dict[str, int | None] | None = None,
     reporting: str = REPORTING_CURRENCY,
+    captured_date: str | None = None,
 ) -> WaterfallResult:
     if gross_minor < 0:
         raise ValueError("gross must be >= 0")
@@ -103,6 +115,7 @@ def cascade(
         rungs=rungs,
         net_minor=running,
         reporting_currency=reporting,
+        captured_date=captured_date,
     )
 
 
@@ -123,6 +136,7 @@ def settle_orders(orders: list[dict[str, Any]], *, reporting: str = REPORTING_CU
                     "withholding_tax": order.get("withholding_minor"),
                 },
                 reporting=reporting,
+                captured_date=str(order["captured_date"]) if order.get("captured_date") else None,
             )
         )
     return book

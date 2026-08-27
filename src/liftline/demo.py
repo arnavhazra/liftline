@@ -30,6 +30,7 @@ from liftline.incrementality import (
 from liftline.ledger import LedgerStore
 from liftline.pacing import BudgetPlan, PacingMachine, apply_tick
 from liftline.parsers import parse_lazada, parse_meta, parse_shopee, parse_shopify
+from liftline.recon import reconcile
 from liftline.settlement import settle_orders
 from liftline.settlement.waterfall import payout_events
 from liftline.types import EventType, ExperimentState
@@ -42,6 +43,8 @@ HARBOR_TREATED = "SG"
 HARBOR_DONORS = ("MY", "TH", "ID", "VN")
 HARBOR_PRE_END = 15
 HARBOR_INJECTED_ATT = 9.0
+RECON_WEEK_START = START
+RECON_WEEK_END = START + timedelta(days=6)
 _GEO_LEVEL = {"SG": 0.0, "MY": -0.6, "TH": 0.9, "ID": -1.2, "VN": 0.5}
 _GEO_SEASON = {"SG": 1.0, "MY": 0.92, "TH": 1.04, "ID": 0.96, "VN": 1.01}
 TOKEN_A = "sha256:" + hashlib.sha256(b"harbor-buyer-a").hexdigest()
@@ -92,6 +95,7 @@ class Workspace:
     post_c: list[float] = field(default_factory=list)
     covariate: list[float] = field(default_factory=list)
     spend_by_channel: dict[str, int] = field(default_factory=dict)
+    spend_days: list[dict[str, Any]] = field(default_factory=list)
     seeded: bool = False
 
     def ingest(self, channel: str, payload: Any) -> dict[str, Any]:
@@ -129,7 +133,14 @@ class Workspace:
                 _ts(date.fromisoformat(row["date"])),
             )
             self.spend_by_channel["meta"] = self.spend_by_channel.get("meta", 0) + int(row["spend_minor"])
+            self.spend_days.append(
+                {"date": row["date"], "channel": "meta", "spend_minor": int(row["spend_minor"])}
+            )
             return
+        captured = (
+            str(row.get("created_at") or row.get("order_date") or row.get("payout_date") or "")[:10]
+            or _iso(START)
+        )
         order = {
             "order_id": row["external_id"],
             "channel": channel,
@@ -141,6 +152,7 @@ class Workspace:
             "payment_fee_minor": row.get("payment_fee_minor"),
             "withholding_minor": row.get("withholding_minor"),
             "geo": row.get("geo") or "SG",
+            "captured_date": captured,
         }
         self.orders.append(order)
         self.store.append(EventType.ORDER_CAPTURED, channel, row["external_id"], row, row.get("created_at") or row.get("payout_date") or _ts(START))
@@ -156,6 +168,15 @@ class Workspace:
                 event["external_id"],
                 event["payload"],
                 event["ts"],
+            )
+        recon = reconcile(spend=self.spend_days, orders=self.orders, book=book)
+        for row in recon.gap_rows():
+            self.store.append(
+                EventType.RECON_GAP,
+                row.channel,
+                f"{row.date}:{row.channel}",
+                row.as_dict(),
+                _ts(date.fromisoformat(row.date), 23),
             )
         return book
 
@@ -242,6 +263,7 @@ def seed_harbor(store: LedgerStore | None = None) -> Workspace:
                     "voucher_from_seller": "1.50",
                     "buyer_transaction_fee": "1.10",
                     "region": "SG" if i % 2 == 0 else "MY",
+                    "order_date": _iso(day),
                     "payout_date": _iso(day + timedelta(days=7)),
                     "buyer_user_hash": TOKEN_A if i % 2 == 0 else _token(f"shopee-{i}"),
                 }
@@ -259,6 +281,7 @@ def seed_harbor(store: LedgerStore | None = None) -> Workspace:
                     "payment_fee": "0.70",
                     "withholding_tax": "0.25",
                     "country": "MY",
+                    "order_date": _iso(day),
                     "payout_date": _iso(day + timedelta(days=8)),
                     "buyer_hash": TOKEN_B if i % 8 == 0 else _token(f"lazada-{i}"),
                 }
@@ -322,6 +345,26 @@ def seed_harbor(store: LedgerStore | None = None) -> Workspace:
     return ws
 
 
+def harbor_recon_week(ws: Workspace) -> dict[str, Any]:
+    """First Harbor week of daily recon, used as the hand-checked golden."""
+    start, end = RECON_WEEK_START.isoformat(), RECON_WEEK_END.isoformat()
+    week_spend = [s for s in ws.spend_days if start <= str(s["date"]) <= end]
+    week_orders = [o for o in ws.orders if start <= str(o.get("captured_date") or "") <= end]
+    week_book = settle_orders(week_orders)
+    week_recon = reconcile(spend=week_spend, orders=week_orders, book=week_book)
+    return {
+        "workspace": WORKSPACE,
+        "week": "2026-W24",
+        "start": start,
+        "end": end,
+        "reporting_currency": "SGD",
+        "notes": "Hand-checked: contribution = net - spend; unexplained = GMV - net - fees; MER = net / spend.",
+        "rows": [r.as_dict() for r in week_recon.rows],
+        "totals": week_recon.totals().as_dict(),
+        "by_channel": {k: v.as_dict() for k, v in week_recon.by_channel().items()},
+    }
+
+
 def workspace_view(ws: Workspace) -> dict[str, Any]:
     book = settle_orders(ws.orders) if ws.orders else settle_orders([])
     mean_diff = estimate_geo_lift(ws.treatment, ws.control) if ws.treatment else None
@@ -347,6 +390,7 @@ def workspace_view(ws: Workspace) -> dict[str, Any]:
     fat = fatigue_alert(curve, "ad-prospect")
     ads = ws.spend_by_channel.get("meta", 0)
     gross = sum(o["gross_minor"] if o["currency"] == "SGD" else int(o["gross_minor"] * 0.31) for o in ws.orders)
+    recon = reconcile(spend=ws.spend_days, orders=ws.orders, book=book)
     alerts = collect_alerts(
         ads_spend_minor=ads,
         commerce_gross_minor=max(gross, 1),
@@ -357,6 +401,7 @@ def workspace_view(ws: Workspace) -> dict[str, Any]:
         node_count=len(ws.identity._nodes),
         book=book,
         fatigue=fat,
+        recon=recon,
     )
     # Force at least one overspend machine into the board if classify says so
     points = [
@@ -452,5 +497,6 @@ def workspace_view(ws: Workspace) -> dict[str, Any]:
         },
         "alerts": [a.as_dict() for a in alerts],
         "fatigue": curve.as_dict(),
+        "recon": recon.as_dict(),
         "brief": brief,
     }

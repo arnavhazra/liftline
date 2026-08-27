@@ -100,6 +100,11 @@ def waterfall(order_id: str | None = None) -> dict[str, Any]:
     }
 
 
+@router.get("/recon")
+def recon() -> dict[str, Any]:
+    return STATE.view()["recon"]
+
+
 @router.get("/experiments")
 def experiments() -> dict[str, Any]:
     return STATE.view()["experiments"]

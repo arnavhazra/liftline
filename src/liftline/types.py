@@ -24,6 +24,7 @@ class EventType(StrEnum):
     PACING_TICK = "PacingTick"
     ALERT_RAISED = "AlertRaised"
     SCENARIO_EVALUATED = "ScenarioEvaluated"
+    RECON_GAP = "ReconGap"
 
 
 class WorkspaceMode(StrEnum):

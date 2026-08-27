@@ -111,6 +111,7 @@ class LazadaSettlementParser:
             "payout_minor": payout_minor,
             "geo": str(row.get("country") or row.get("geo") or "SG"),
             "payout_date": str(row.get("payout_date") or row.get("transaction_date") or ""),
+            "order_date": str(row.get("order_date") or "")[:10] or None,
             "buyer_hash": row.get("buyer_hash") or row.get("customer_hash"),
             **fees,
         }

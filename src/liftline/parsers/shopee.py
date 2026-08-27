@@ -109,6 +109,7 @@ class ShopeePayoutParser:
             "payment_fee_minor": payment_fee.minor,
             "geo": str(row.get("region") or row.get("country") or "SG"),
             "payout_date": str(row.get("payout_date") or row.get("escrow_release_date") or ""),
+            "order_date": str(row.get("order_date") or "")[:10] or None,
             "buyer_hash": row.get("buyer_user_hash") or row.get("buyer_hash"),
         }
 
