@@ -5,13 +5,62 @@ from __future__ import annotations
 from liftline.alerts.rules import Alert, AlertKind
 from liftline.incrementality.geolift import GeoLiftEstimate
 from liftline.pacing.machine import PacingMachine
+from liftline.recon import ReconBook
 from liftline.settlement.waterfall import WaterfallBook
 from liftline.types import PacingState
 
 
 def detect_settlement_mismatch(
-    ads_spend_minor: int, commerce_gross_minor: int, *, ratio_floor: float = 0.15
+    ads_spend_minor: int,
+    commerce_gross_minor: int,
+    *,
+    ratio_floor: float = 0.15,
+    recon: ReconBook | None = None,
 ) -> Alert | None:
+    if recon is not None:
+        totals = recon.totals()
+        gaps = recon.gap_rows()
+        unexplained = int(totals.unexplained_minor)
+        contribution = int(totals.contribution_minor)
+        mer = totals.mer
+        if gaps or abs(unexplained) > int(getattr(recon, "gap_threshold_minor", 50)):
+            return Alert(
+                alert_id="settlement-mismatch",
+                kind=AlertKind.SETTLEMENT_MISMATCH,
+                severity="high",
+                title="Ads vs settlement recon gap",
+                body=(
+                    f"Unexplained residual {unexplained} minor; contribution {contribution}; "
+                    f"MER {mer if mer is not None else 'n/a'}; {len(gaps)} gap rows."
+                ),
+                deep_link="/recon",
+                payload={
+                    "unexplained_minor": unexplained,
+                    "contribution_minor": contribution,
+                    "mer": mer,
+                    "gap_rows": [g.as_dict() for g in gaps],
+                },
+            )
+        if totals.spend_minor > 0 and contribution < -int(0.5 * totals.spend_minor):
+            return Alert(
+                alert_id="settlement-mismatch",
+                kind=AlertKind.SETTLEMENT_MISMATCH,
+                severity="high",
+                title="Ads vs settlement recon gap",
+                body=(
+                    f"Contribution {contribution} vs spend {totals.spend_minor} "
+                    f"(MER {mer if mer is not None else 'n/a'})."
+                ),
+                deep_link="/recon",
+                payload={
+                    "unexplained_minor": unexplained,
+                    "contribution_minor": contribution,
+                    "mer": mer,
+                    "spend_minor": totals.spend_minor,
+                    "net_payout_minor": totals.net_payout_minor,
+                },
+            )
+        return None
     if commerce_gross_minor <= 0:
         return None
     ratio = ads_spend_minor / commerce_gross_minor
@@ -113,9 +162,10 @@ def collect_alerts(
     node_count: int,
     book: WaterfallBook,
     fatigue: Alert | None = None,
+    recon: ReconBook | None = None,
 ) -> list[Alert]:
     out: list[Alert] = []
-    mismatch = detect_settlement_mismatch(ads_spend_minor, commerce_gross_minor)
+    mismatch = detect_settlement_mismatch(ads_spend_minor, commerce_gross_minor, recon=recon)
     if mismatch:
         out.append(mismatch)
     out.extend(detect_overspend(machines))

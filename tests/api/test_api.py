@@ -28,6 +28,9 @@ def test_health_and_seed_and_screens():
     ).json()
     assert "requested" in scenario
     assert client.get("/alerts").json()["alerts"] is not None
+    recon = client.get("/recon").json()
+    assert recon["totals"]["spend_minor"] > 0
+    assert "rows" in recon
     brief = client.get("/brief").json()
     assert "markdown" in brief
     ingest = client.post(
