@@ -25,6 +25,8 @@ class WaterfallResult:
     rungs: list[WaterfallRung]
     net_minor: int
     reporting_currency: str = REPORTING_CURRENCY
+    clawbacks: list[WaterfallRung] = field(default_factory=list)
+    refund_minor: int = 0
 
     def as_dict(self) -> dict[str, Any]:
         return {
@@ -33,8 +35,12 @@ class WaterfallResult:
             "currency": self.currency,
             "reporting_currency": self.reporting_currency,
             "net_minor": self.net_minor,
+            "refund_minor": self.refund_minor,
             "rungs": [
                 {"name": r.name, "minor": r.minor, "running_minor": r.running_minor} for r in self.rungs
+            ],
+            "clawbacks": [
+                {"name": r.name, "minor": r.minor, "running_minor": r.running_minor} for r in self.clawbacks
             ],
         }
 
@@ -67,9 +73,12 @@ def cascade(
     currency: str,
     overrides: dict[str, int | None] | None = None,
     reporting: str = REPORTING_CURRENCY,
+    refund_minor: int = 0,
 ) -> WaterfallResult:
     if gross_minor < 0:
         raise ValueError("gross must be >= 0")
+    if refund_minor < 0:
+        raise ValueError("refund must be >= 0")
     reporting_gross = to_reporting(gross_minor, currency, reporting=reporting)
     converted_overrides: dict[str, int | None] = {}
     for key, value in (overrides or {}).items():
@@ -96,14 +105,43 @@ def cascade(
     names = [r.name for r in rungs]
     if names != list(RUNGS):
         raise ValueError(f"rung order mismatch: {names} != {list(RUNGS)}")
+    reporting_refund = to_reporting(refund_minor, currency, reporting=reporting).minor
+    clawbacks, net_minor = _clawback_rungs(amounts, running, reporting_refund)
     return WaterfallResult(
         order_id=order_id,
         channel=channel,
         currency=reporting,
         rungs=rungs,
-        net_minor=running,
+        net_minor=net_minor,
         reporting_currency=reporting,
+        clawbacks=clawbacks,
+        refund_minor=reporting_refund,
     )
+
+
+def _clawback_rungs(
+    amounts: dict[str, int], original_net: int, refund_minor: int
+) -> tuple[list[WaterfallRung], int]:
+    """Credit fees back in proportion to a refund. Negative minor = clawback credit.
+
+    Identity: net_after = original_net - refund + reversed_fees. A full refund
+    plus a full fee reverse lands at 0.
+    """
+    if refund_minor == 0:
+        return [], original_net
+    gross = amounts["gross"]
+    running = original_net - refund_minor
+    clawbacks: list[WaterfallRung] = []
+    for name in DEDUCTION_RUNGS:
+        fee = amounts[name]
+        if fee <= 0 or gross <= 0:
+            continue
+        reversed_fee = int(round(fee * refund_minor / gross))
+        if reversed_fee == 0:
+            continue
+        running += reversed_fee
+        clawbacks.append(WaterfallRung(name, -reversed_fee, running))
+    return clawbacks, running
 
 
 def settle_orders(orders: list[dict[str, Any]], *, reporting: str = REPORTING_CURRENCY) -> WaterfallBook:
@@ -123,6 +161,7 @@ def settle_orders(orders: list[dict[str, Any]], *, reporting: str = REPORTING_CU
                     "withholding_tax": order.get("withholding_minor"),
                 },
                 reporting=reporting,
+                refund_minor=int(order.get("refund_minor") or 0),
             )
         )
     return book
@@ -151,4 +190,19 @@ def payout_events(book: WaterfallBook, ts: str) -> list[dict[str, Any]]:
                         "ts": ts,
                     }
                 )
+        for rung in item.clawbacks:
+            events.append(
+                {
+                    "event_type": EventType.FEE_ASSESSED.value,
+                    "source": item.channel,
+                    "external_id": f"{item.order_id}:clawback:{rung.name}",
+                    "payload": {
+                        "order_id": item.order_id,
+                        "rung": rung.name,
+                        "minor": rung.minor,
+                        "clawback": True,
+                    },
+                    "ts": ts,
+                }
+            )
     return events
