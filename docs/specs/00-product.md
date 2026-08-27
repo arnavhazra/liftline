@@ -8,7 +8,7 @@ Synthetic D2C plus Shopee/Lazada presence. Not a real company. 45 days of mixed-
 
 - **Workspace reporting currency:** SGD
 - **Channels:** Meta Ads, Shopify, Shopee, Lazada
-- **Markets:** SG, MY, TH (geo labels on experiments)
+- **Markets:** SG treated vs MY/TH/ID/VN donor pool
 - **PII:** none. Identity fixtures are already-hashed tokens (`sha256:` prefix + hex). No emails, phones, or names.
 
 ## Objects
@@ -21,9 +21,10 @@ Synthetic D2C plus Shopee/Lazada presence. Not a real company. 45 days of mixed-
 | Order | Commerce capture (Shopify / Shopee / Lazada) |
 | SettlementLine | One fee or payout rung on an order |
 | Identity | Hashed cluster of order and click tokens |
-| Experiment | Geo-lift / CUPED / DiD with a state machine |
+| Experiment | Synthetic-control geo-lift with CUPED / DiD diagnostics and MDE |
 | PacingPlan | Daily budget vs even-pace line |
-| Scenario | Next-period mix under constraints |
+| Scenario | Next-period mix under constraints; contribution, MER, iCAC |
+| Recon | Daily ads vs waterfall vs GMV |
 | Alert | Deterministic inbox item with a deep link |
 | Brief | Markdown/JSON analyst report, no LLM |
 

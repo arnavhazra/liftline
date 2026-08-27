@@ -9,6 +9,7 @@ Screens (all wired, fixture-backed):
 - [Ledger](../../console/src/screens/Ledger.tsx)
 - [Identity](../../console/src/screens/Identity.tsx)
 - [Waterfall](../../console/src/screens/Waterfall.tsx)
+- [Recon](../../console/src/screens/Recon.tsx)
 - [Experiments](../../console/src/screens/Experiments.tsx)
 - [Pacing](../../console/src/screens/Pacing.tsx)
 - [Scenarios](../../console/src/screens/Scenarios.tsx)

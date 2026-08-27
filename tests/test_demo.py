@@ -1,5 +1,10 @@
+import json
+from pathlib import Path
+
 from liftline.cli import main
-from liftline.demo import seed_harbor, workspace_view
+from liftline.demo import harbor_geo_series, harbor_recon_week, seed_harbor, workspace_view
+
+FIXTURE = Path(__file__).resolve().parents[1] / "fixtures" / "brands" / "sea-demo"
 
 
 def test_cli_report_contains_net(capsys):
@@ -22,3 +27,25 @@ def test_seed_has_four_channels_and_nonzero_net():
     assert any(m["state"] for m in view["pacing"])
     assert view["alerts"] is not None
     assert view["brief"]["markdown"]
+    assert "Synthetic-control ATT" in view["brief"]["markdown"]
+    assert "## Recon" in view["brief"]["markdown"]
+
+
+def test_harbor_geos_match_inspectable_fixture():
+    fixture = json.loads((FIXTURE / "geos.json").read_text())
+    series = harbor_geo_series()
+    assert series == fixture["series"]
+    assert fixture["injected_att"] == 9.0
+    assert fixture["treated"] == "SG"
+    assert fixture["donors"] == ["MY", "TH", "ID", "VN"]
+    sg_pre = series["SG"][: fixture["pre_end"]]
+    sg_post = series["SG"][fixture["pre_end"] :]
+    assert max(sg_post) - max(sg_pre) >= 8.0
+
+
+def test_harbor_recon_week_matches_inspectable_fixture():
+    fixture = json.loads((FIXTURE / "recon_days.json").read_text())
+    payload = harbor_recon_week(seed_harbor())
+    assert payload["rows"] == fixture["rows"]
+    assert payload["totals"] == fixture["totals"]
+    assert payload["by_channel"] == fixture["by_channel"]

@@ -26,7 +26,7 @@ CLI (same engine, no browser):
 
 ## What this is
 
-Liftline ingests Meta, Shopify, Shopee, and Lazada dumps into an append-only ledger, stitches hashed identities, runs a marketplace fee waterfall to net payout, estimates geo-lift / CUPED / difference-in-differences, paces budgets, evaluates allocation scenarios, raises deterministic alerts, and renders an analyst brief.
+Liftline ingests Meta, Shopify, Shopee, and Lazada dumps into an append-only ledger, stitches hashed identities, runs a marketplace fee waterfall to net payout, reconciles daily ads spend against settlement and GMV, estimates synthetic-control geo-lift (with CUPED / DiD diagnostics and holdout MDE), paces budgets, evaluates allocation scenarios on contribution margin, raises deterministic alerts, and renders an analyst brief.
 
 ## Source map
 
@@ -60,7 +60,10 @@ Relative links to engine modules, API, console screens, specs, and tests. Specs:
 - [src/liftline/settlement/waterfall.py](src/liftline/settlement/waterfall.py)
 - [src/liftline/settlement/rules.py](src/liftline/settlement/rules.py)
 - [src/liftline/settlement/currency.py](src/liftline/settlement/currency.py)
+- [src/liftline/recon/daily.py](src/liftline/recon/daily.py)
 - [src/liftline/incrementality/geolift.py](src/liftline/incrementality/geolift.py)
+- [src/liftline/incrementality/synthetic_control.py](src/liftline/incrementality/synthetic_control.py)
+- [src/liftline/incrementality/power.py](src/liftline/incrementality/power.py)
 - [src/liftline/incrementality/cuped.py](src/liftline/incrementality/cuped.py)
 - [src/liftline/incrementality/did.py](src/liftline/incrementality/did.py)
 - [src/liftline/incrementality/experiment_sm.py](src/liftline/incrementality/experiment_sm.py)
@@ -89,6 +92,7 @@ Relative links to engine modules, API, console screens, specs, and tests. Specs:
 - [console/src/screens/Ledger.tsx](console/src/screens/Ledger.tsx)
 - [console/src/screens/Identity.tsx](console/src/screens/Identity.tsx)
 - [console/src/screens/Waterfall.tsx](console/src/screens/Waterfall.tsx)
+- [console/src/screens/Recon.tsx](console/src/screens/Recon.tsx)
 - [console/src/screens/Experiments.tsx](console/src/screens/Experiments.tsx)
 - [console/src/screens/Pacing.tsx](console/src/screens/Pacing.tsx)
 - [console/src/screens/Scenarios.tsx](console/src/screens/Scenarios.tsx)
@@ -113,6 +117,9 @@ Relative links to engine modules, API, console screens, specs, and tests. Specs:
 - [docs/specs/11-fastapi.md](docs/specs/11-fastapi.md)
 - [docs/specs/12-console.md](docs/specs/12-console.md)
 - [tests/goldens/harbor_week_net.json](tests/goldens/harbor_week_net.json)
+- [tests/goldens/harbor_recon_week.json](tests/goldens/harbor_recon_week.json)
+- [fixtures/brands/sea-demo/geos.json](fixtures/brands/sea-demo/geos.json)
+- [fixtures/brands/sea-demo/recon_days.json](fixtures/brands/sea-demo/recon_days.json)
 - [fixtures/parsers/meta_insights.json](fixtures/parsers/meta_insights.json)
 - [Makefile](Makefile)
 - [pyproject.toml](pyproject.toml)

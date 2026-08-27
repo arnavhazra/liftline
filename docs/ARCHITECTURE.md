@@ -10,6 +10,7 @@ Liftline is three packages in one repository:
 fixtures ──► parsers ──► ledger ──► identity
                  │            │
                  │            ├──► settlement waterfall
+                 │            ├──► ads vs GMV recon
                  │            ├──► incrementality
                  │            ├──► pacing
                  │            ├──► allocator scenarios

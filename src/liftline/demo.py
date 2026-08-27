@@ -65,7 +65,10 @@ def _token(tag: str) -> str:
 
 
 def harbor_geo_series(days: int = DAYS) -> dict[str, list[float]]:
-    """Daily treated + donor series. Injected ATT lands on SG after the pre-period."""
+    """Daily treated + donor series. Injected ATT lands on SG after the pre-period.
+
+    Inspectable copy: fixtures/brands/sea-demo/geos.json. Tests assert generation matches.
+    """
     series: dict[str, list[float]] = {geo: [] for geo in HARBOR_GEOS}
     for i in range(days):
         base = 42.0 + (i % 5) * 0.4

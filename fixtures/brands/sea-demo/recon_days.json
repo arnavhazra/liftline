@@ -1,0 +1,244 @@
+{
+  "brand": "Harbor & Co",
+  "workspace": "harbor",
+  "week": "2026-W24",
+  "start": "2026-06-13",
+  "end": "2026-06-19",
+  "reporting_currency": "SGD",
+  "notes": "Hand-checked: contribution = net - spend; unexplained = GMV - net - fees; MER = net / spend.",
+  "rows": [
+    {
+      "date": "2026-06-13",
+      "channel": "lazada",
+      "spend_minor": 0,
+      "gmv_minor": 2945,
+      "net_payout_minor": 2490,
+      "fees_minor": 455,
+      "contribution_minor": 2490,
+      "mer": null,
+      "unexplained_minor": 0
+    },
+    {
+      "date": "2026-06-13",
+      "channel": "meta",
+      "spend_minor": 5600,
+      "gmv_minor": 0,
+      "net_payout_minor": 0,
+      "fees_minor": 0,
+      "contribution_minor": -5600,
+      "mer": 0.0,
+      "unexplained_minor": 0
+    },
+    {
+      "date": "2026-06-13",
+      "channel": "shopee",
+      "spend_minor": 0,
+      "gmv_minor": 4800,
+      "net_payout_minor": 3720,
+      "fees_minor": 1080,
+      "contribution_minor": 3720,
+      "mer": null,
+      "unexplained_minor": 0
+    },
+    {
+      "date": "2026-06-13",
+      "channel": "shopify",
+      "spend_minor": 0,
+      "gmv_minor": 7200,
+      "net_payout_minor": 6961,
+      "fees_minor": 239,
+      "contribution_minor": 6961,
+      "mer": null,
+      "unexplained_minor": 0
+    },
+    {
+      "date": "2026-06-14",
+      "channel": "meta",
+      "spend_minor": 5830,
+      "gmv_minor": 0,
+      "net_payout_minor": 0,
+      "fees_minor": 0,
+      "contribution_minor": -5830,
+      "mer": 0.0,
+      "unexplained_minor": 0
+    },
+    {
+      "date": "2026-06-15",
+      "channel": "meta",
+      "spend_minor": 6060,
+      "gmv_minor": 0,
+      "net_payout_minor": 0,
+      "fees_minor": 0,
+      "contribution_minor": -6060,
+      "mer": 0.0,
+      "unexplained_minor": 0
+    },
+    {
+      "date": "2026-06-15",
+      "channel": "shopify",
+      "spend_minor": 0,
+      "gmv_minor": 8400,
+      "net_payout_minor": 8126,
+      "fees_minor": 274,
+      "contribution_minor": 8126,
+      "mer": null,
+      "unexplained_minor": 0
+    },
+    {
+      "date": "2026-06-16",
+      "channel": "meta",
+      "spend_minor": 6290,
+      "gmv_minor": 0,
+      "net_payout_minor": 0,
+      "fees_minor": 0,
+      "contribution_minor": -6290,
+      "mer": 0.0,
+      "unexplained_minor": 0
+    },
+    {
+      "date": "2026-06-16",
+      "channel": "shopee",
+      "spend_minor": 0,
+      "gmv_minor": 5700,
+      "net_payout_minor": 4620,
+      "fees_minor": 1080,
+      "contribution_minor": 4620,
+      "mer": null,
+      "unexplained_minor": 0
+    },
+    {
+      "date": "2026-06-17",
+      "channel": "lazada",
+      "spend_minor": 0,
+      "gmv_minor": 3441,
+      "net_payout_minor": 2986,
+      "fees_minor": 455,
+      "contribution_minor": 2986,
+      "mer": null,
+      "unexplained_minor": 0
+    },
+    {
+      "date": "2026-06-17",
+      "channel": "meta",
+      "spend_minor": 6520,
+      "gmv_minor": 0,
+      "net_payout_minor": 0,
+      "fees_minor": 0,
+      "contribution_minor": -6520,
+      "mer": 0.0,
+      "unexplained_minor": 0
+    },
+    {
+      "date": "2026-06-17",
+      "channel": "shopify",
+      "spend_minor": 0,
+      "gmv_minor": 9600,
+      "net_payout_minor": 9292,
+      "fees_minor": 308,
+      "contribution_minor": 9292,
+      "mer": null,
+      "unexplained_minor": 0
+    },
+    {
+      "date": "2026-06-18",
+      "channel": "meta",
+      "spend_minor": 6300,
+      "gmv_minor": 0,
+      "net_payout_minor": 0,
+      "fees_minor": 0,
+      "contribution_minor": -6300,
+      "mer": 0.0,
+      "unexplained_minor": 0
+    },
+    {
+      "date": "2026-06-19",
+      "channel": "meta",
+      "spend_minor": 5690,
+      "gmv_minor": 0,
+      "net_payout_minor": 0,
+      "fees_minor": 0,
+      "contribution_minor": -5690,
+      "mer": 0.0,
+      "unexplained_minor": 0
+    },
+    {
+      "date": "2026-06-19",
+      "channel": "shopee",
+      "spend_minor": 0,
+      "gmv_minor": 6600,
+      "net_payout_minor": 5520,
+      "fees_minor": 1080,
+      "contribution_minor": 5520,
+      "mer": null,
+      "unexplained_minor": 0
+    },
+    {
+      "date": "2026-06-19",
+      "channel": "shopify",
+      "spend_minor": 0,
+      "gmv_minor": 10800,
+      "net_payout_minor": 10457,
+      "fees_minor": 343,
+      "contribution_minor": 10457,
+      "mer": null,
+      "unexplained_minor": 0
+    }
+  ],
+  "totals": {
+    "date": "*",
+    "channel": "workspace",
+    "spend_minor": 42290,
+    "gmv_minor": 59486,
+    "net_payout_minor": 54172,
+    "fees_minor": 5314,
+    "contribution_minor": 11882,
+    "mer": 1.280965,
+    "unexplained_minor": 0
+  },
+  "by_channel": {
+    "lazada": {
+      "date": "*",
+      "channel": "lazada",
+      "spend_minor": 0,
+      "gmv_minor": 6386,
+      "net_payout_minor": 5476,
+      "fees_minor": 910,
+      "contribution_minor": 5476,
+      "mer": null,
+      "unexplained_minor": 0
+    },
+    "meta": {
+      "date": "*",
+      "channel": "meta",
+      "spend_minor": 42290,
+      "gmv_minor": 0,
+      "net_payout_minor": 0,
+      "fees_minor": 0,
+      "contribution_minor": -42290,
+      "mer": 0.0,
+      "unexplained_minor": 0
+    },
+    "shopee": {
+      "date": "*",
+      "channel": "shopee",
+      "spend_minor": 0,
+      "gmv_minor": 17100,
+      "net_payout_minor": 13860,
+      "fees_minor": 3240,
+      "contribution_minor": 13860,
+      "mer": null,
+      "unexplained_minor": 0
+    },
+    "shopify": {
+      "date": "*",
+      "channel": "shopify",
+      "spend_minor": 0,
+      "gmv_minor": 36000,
+      "net_payout_minor": 34836,
+      "fees_minor": 1164,
+      "contribution_minor": 34836,
+      "mer": null,
+      "unexplained_minor": 0
+    }
+  }
+}
