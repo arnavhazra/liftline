@@ -19,7 +19,13 @@ from liftline.allocator.greedy import Allocation
 from liftline.brief import BriefInputs, render_json
 from liftline.fatigue import fatigue_alert, fit_change_point
 from liftline.identity import IdentityGraph
-from liftline.incrementality import Experiment, cuped, estimate_did, estimate_geo_lift
+from liftline.incrementality import (
+    Experiment,
+    cuped,
+    estimate_did,
+    estimate_geo_lift,
+    synthetic_control_lift,
+)
 from liftline.ledger import LedgerStore
 from liftline.pacing import BudgetPlan, PacingMachine, apply_tick
 from liftline.parsers import parse_lazada, parse_meta, parse_shopee, parse_shopify
@@ -30,6 +36,13 @@ from liftline.types import EventType, ExperimentState
 START = date(2026, 6, 13)
 DAYS = 45
 WORKSPACE = "harbor"
+HARBOR_GEOS = ("SG", "MY", "TH", "ID", "VN")
+HARBOR_TREATED = "SG"
+HARBOR_DONORS = ("MY", "TH", "ID", "VN")
+HARBOR_PRE_END = 15
+HARBOR_INJECTED_ATT = 9.0
+_GEO_LEVEL = {"SG": 0.0, "MY": -0.6, "TH": 0.9, "ID": -1.2, "VN": 0.5}
+_GEO_SEASON = {"SG": 1.0, "MY": 0.92, "TH": 1.04, "ID": 0.96, "VN": 1.01}
 TOKEN_A = "sha256:" + hashlib.sha256(b"harbor-buyer-a").hexdigest()
 TOKEN_B = "sha256:" + hashlib.sha256(b"harbor-buyer-b").hexdigest()
 TOKEN_C = "sha256:" + hashlib.sha256(b"harbor-buyer-c").hexdigest()
@@ -47,6 +60,20 @@ def _token(tag: str) -> str:
     return "sha256:" + hashlib.sha256(tag.encode()).hexdigest()
 
 
+def harbor_geo_series(days: int = DAYS) -> dict[str, list[float]]:
+    """Daily treated + donor series. Injected ATT lands on SG after the pre-period."""
+    series: dict[str, list[float]] = {geo: [] for geo in HARBOR_GEOS}
+    for i in range(days):
+        base = 42.0 + (i % 5) * 0.4
+        for geo in HARBOR_GEOS:
+            season = ((i % 7) - 3) * 0.18 * _GEO_SEASON[geo]
+            rank = HARBOR_GEOS.index(geo)
+            noise = ((i * (rank + 3) + rank * 5) % 7 - 3) * 0.12
+            att = HARBOR_INJECTED_ATT if geo == HARBOR_TREATED and i >= HARBOR_PRE_END else 0.0
+            series[geo].append(round(base + _GEO_LEVEL[geo] + season + noise + att, 6))
+    return series
+
+
 @dataclass
 class Workspace:
     store: LedgerStore
@@ -55,6 +82,7 @@ class Workspace:
     orders: list[dict[str, Any]] = field(default_factory=list)
     machines: list[PacingMachine] = field(default_factory=list)
     experiment: Experiment | None = None
+    geo_series: dict[str, list[float]] = field(default_factory=dict)
     treatment: list[float] = field(default_factory=list)
     control: list[float] = field(default_factory=list)
     pre_t: list[float] = field(default_factory=list)
@@ -155,9 +183,8 @@ def seed_harbor(store: LedgerStore | None = None) -> Workspace:
     shopify_edges: list[dict[str, Any]] = []
     shopee_rows: list[dict[str, Any]] = []
     lazada_rows: list[dict[str, Any]] = []
-    treatment: list[float] = []
-    control: list[float] = []
     covariate: list[float] = []
+    geo_series = harbor_geo_series()
 
     plan_meta = BudgetPlan("c-prospect", "meta", DAYS, 180_000)
     plan_retarget = BudgetPlan("c-retarget", "meta", DAYS, 90_000)
@@ -165,14 +192,7 @@ def seed_harbor(store: LedgerStore | None = None) -> Workspace:
 
     for i in range(DAYS):
         day = START + timedelta(days=i)
-        # Injected geo lift appears after day 15 on SG (treatment)
-        base = 42.0 + (i % 5) * 0.4
         cov = 38.0 + (i % 7) * 0.3
-        injected = 9.0 if i >= 15 else 0.0
-        sg = base + injected + ((i % 3) - 1) * 0.6
-        my = base + ((i % 4) - 1.5) * 0.5
-        treatment.append(sg)
-        control.append(my)
         covariate.append(cov)
         spend_p = 38.0 + (i % 6) * 1.4
         spend_r = 18.0 + (i % 5) * 0.9
@@ -270,12 +290,13 @@ def seed_harbor(store: LedgerStore | None = None) -> Workspace:
             )
 
     ws.machines = [m1, m2]
-    ws.treatment = treatment
-    ws.control = control
+    ws.geo_series = geo_series
+    ws.treatment = list(geo_series[HARBOR_TREATED])
+    ws.control = list(geo_series["MY"])
     ws.covariate = covariate
-    ws.pre_t, ws.post_t = treatment[:15], treatment[15:]
-    ws.pre_c, ws.post_c = control[:15], control[15:]
-    exp = Experiment("geo-sg-my", "Harbor SG vs MY net", ["SG"], ["MY"])
+    ws.pre_t, ws.post_t = ws.treatment[:HARBOR_PRE_END], ws.treatment[HARBOR_PRE_END:]
+    ws.pre_c, ws.post_c = ws.control[:HARBOR_PRE_END], ws.control[HARBOR_PRE_END:]
+    exp = Experiment("geo-sg-my", "Harbor SG vs donor pool", ["SG"], list(HARBOR_DONORS))
     exp.transition(ExperimentState.RUNNING)
     exp.transition(ExperimentState.COOLDOWN)
     exp.transition(ExperimentState.READOUT)
@@ -293,7 +314,17 @@ def seed_harbor(store: LedgerStore | None = None) -> Workspace:
 
 def workspace_view(ws: Workspace) -> dict[str, Any]:
     book = settle_orders(ws.orders) if ws.orders else settle_orders([])
-    lift = estimate_geo_lift(ws.treatment, ws.control) if ws.treatment else None
+    mean_diff = estimate_geo_lift(ws.treatment, ws.control) if ws.treatment else None
+    sc_estimate = None
+    sc_fit = None
+    if ws.geo_series and ws.treatment:
+        sc_estimate, sc_fit = synthetic_control_lift(
+            ws.geo_series,
+            treated=HARBOR_TREATED,
+            donors=list(HARBOR_DONORS),
+            pre_end=HARBOR_PRE_END,
+        )
+    lift = sc_estimate or mean_diff
     cuped_res = cuped(ws.treatment, ws.covariate) if len(ws.treatment) >= 3 else None
     did_res = (
         estimate_did(ws.pre_t, ws.post_t, ws.pre_c, ws.post_c)
@@ -358,6 +389,7 @@ def workspace_view(ws: Workspace) -> dict[str, Any]:
                 "cuped_raw_var": cuped_res.raw_var if cuped_res else None,
                 "cuped_adjusted_var": cuped_res.adjusted_var if cuped_res else None,
                 "did": did_res.did if did_res else None,
+                "mean_diff": mean_diff.lift if mean_diff else None,
             },
             pacing=[m.as_dict() for m in ws.machines],
             alerts=[a.as_dict() for a in alerts],
@@ -390,10 +422,17 @@ def workspace_view(ws: Workspace) -> dict[str, Any]:
         "experiments": {
             "experiment": ws.experiment.as_dict() if ws.experiment else None,
             "geo_lift": lift.as_dict() if lift else None,
+            "mean_diff": mean_diff.as_dict() if mean_diff else None,
+            "synthetic_control": sc_fit.as_dict() if sc_fit else None,
             "cuped": cuped_res.as_dict() if cuped_res else None,
             "did": did_res.as_dict() if did_res else None,
             "treatment": ws.treatment,
             "control": ws.control,
+            "geo_series": ws.geo_series,
+            "synthetic": sc_fit.synthetic if sc_fit else [],
+            "dates": [_iso(START + timedelta(days=i)) for i in range(len(ws.treatment))],
+            "pre_end": HARBOR_PRE_END,
+            "injected_att": HARBOR_INJECTED_ATT,
         },
         "pacing": [m.as_dict() for m in ws.machines],
         "scenarios": {
