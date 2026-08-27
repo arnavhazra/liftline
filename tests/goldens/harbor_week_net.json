@@ -1,0 +1,53 @@
+{
+  "workspace": "harbor",
+  "week": "2026-W27",
+  "reporting_currency": "SGD",
+  "notes": "Hand-checked: Shopify payment fee 2.9%+0.30; Shopee uses posted fee columns; Lazada MYR gross FX 0.31 with SGD fee columns converted through the order currency.",
+  "orders": [
+    {
+      "order_id": "gid://shopify/Order/1001",
+      "channel": "shopify",
+      "gross_minor": 8800,
+      "currency": "SGD"
+    },
+    {
+      "order_id": "gid://shopify/Order/1002",
+      "channel": "shopify",
+      "gross_minor": 6400,
+      "currency": "SGD"
+    },
+    {
+      "order_id": "gid://shopify/Order/1003",
+      "channel": "shopify",
+      "gross_minor": 12000,
+      "currency": "SGD"
+    },
+    {
+      "order_id": "SP2607010001",
+      "channel": "shopee",
+      "gross_minor": 5420,
+      "currency": "SGD",
+      "platform_commission_minor": 650,
+      "shipping_minor": 320,
+      "voucher_minor": 200,
+      "payment_fee_minor": 140
+    },
+    {
+      "order_id": "LZ2607010001",
+      "channel": "lazada",
+      "gross_minor": 12000,
+      "currency": "MYR",
+      "platform_commission_minor": 774,
+      "shipping_minor": 355,
+      "voucher_minor": 161,
+      "payment_fee_minor": 258,
+      "withholding_minor": 97
+    }
+  ],
+  "net_payout_minor": 33641,
+  "by_channel": {
+    "shopify": 26321,
+    "shopee": 4110,
+    "lazada": 3210
+  }
+}
