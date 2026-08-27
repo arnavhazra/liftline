@@ -455,6 +455,8 @@ def workspace_view(ws: Workspace) -> dict[str, Any]:
             ledger_count=snap.count,
             last_hash=snap.last_hash,
             scenario=scenario.as_dict(),
+            recon=recon.as_dict(),
+            design=ws.experiment.design if ws.experiment else None,
         )
     )
     return {

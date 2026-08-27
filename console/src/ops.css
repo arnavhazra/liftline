@@ -170,3 +170,19 @@ textarea { width: 100%; min-height: 10rem; font-family: var(--mono); }
   background: var(--cyan);
   opacity: 0.85;
 }
+
+.chart {
+  width: 100%;
+  max-width: 46rem;
+  height: auto;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  margin: 0.4rem 0 0.8rem;
+}
+.chart-treat { stroke: var(--green); stroke-width: 1.8; }
+.chart-synth { stroke: var(--cyan); stroke-width: 1.8; stroke-dasharray: 4 3; }
+.chart-cut { stroke: var(--amber); stroke-width: 1; stroke-dasharray: 3 3; }
+.chart-placebo { fill: var(--muted); opacity: 0.7; }
+.chart-treat-fill { fill: var(--green); }
+.chart-label { fill: var(--muted); font-size: 10px; font-family: var(--mono); }
+.chart-label.synth { fill: var(--cyan); }

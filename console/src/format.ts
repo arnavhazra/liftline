@@ -1,4 +1,4 @@
-import type { Lift, Rung, WaterfallItem } from "./api";
+import type { Lift, ReconRow, Rung, WaterfallItem } from "./api";
 
 export function sgd(minor: number): string {
   const sign = minor < 0 ? "-" : "";
@@ -55,4 +55,58 @@ export function pacingTone(state: string): "ok" | "warn" | "bad" | "off" {
   if (state === "behind") return "warn";
   if (state === "overspend" || state === "exhausted") return "bad";
   return "off";
+}
+
+function csvCell(value: string | number | null | undefined): string {
+  const text = value == null ? "" : String(value);
+  if (/[",\n]/.test(text)) return `"${text.replaceAll('"', '""')}"`;
+  return text;
+}
+
+export function waterfallCsv(items: WaterfallItem[]): string {
+  const header = ["order_id", "channel", "net_minor", "fees_minor", "captured_date"];
+  const lines = [header.join(",")];
+  for (const item of items) {
+    lines.push(
+      [
+        csvCell(item.order_id),
+        csvCell(item.channel),
+        item.net_minor,
+        item.fees_minor ?? "",
+        csvCell(item.captured_date ?? ""),
+      ].join(","),
+    );
+  }
+  return lines.join("\n") + "\n";
+}
+
+export function reconCsv(rows: ReconRow[]): string {
+  const header = [
+    "date",
+    "channel",
+    "spend_minor",
+    "gmv_minor",
+    "net_payout_minor",
+    "fees_minor",
+    "contribution_minor",
+    "mer",
+    "unexplained_minor",
+  ];
+  const lines = [header.join(",")];
+  for (const row of rows) {
+    lines.push(
+      [
+        row.date,
+        row.channel,
+        row.spend_minor,
+        row.gmv_minor,
+        row.net_payout_minor,
+        row.fees_minor,
+        row.contribution_minor,
+        row.mer ?? "",
+        row.unexplained_minor,
+      ].join(","),
+    );
+  }
+  return lines.join("\n") + "\n";
 }

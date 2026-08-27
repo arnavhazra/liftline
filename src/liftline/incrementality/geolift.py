@@ -29,7 +29,9 @@ class GeoLiftEstimate:
 
     def crosses_zero(self) -> bool:
         if self.p_value is not None and self.method == "synthetic_control":
-            return self.p_value > 0.10
+            # Exact in-space p is at least 1/(1+J). The floor means treated is most extreme.
+            floor = 1.0 / max(self.n_control + 1, 1)
+            return self.p_value > floor + 1e-9
         return self.ci_low <= 0.0 <= self.ci_high
 
     def as_dict(self) -> dict[str, float | int | bool | str | None]:

@@ -4,6 +4,7 @@ export const TOOLS = [
   "ledger",
   "identity",
   "waterfall",
+  "recon",
   "experiments",
   "pacing",
   "scenarios",
@@ -19,6 +20,7 @@ export const TOOL_LABEL: Record<Tool, string> = {
   ledger: "Ledger",
   identity: "Identity",
   waterfall: "Waterfall",
+  recon: "Recon",
   experiments: "Experiments",
   pacing: "Pacing",
   scenarios: "Scenarios",
@@ -62,6 +64,7 @@ export const api = {
       body: JSON.stringify({ source, destination, fraction }),
     }),
   alerts: () => req<{ alerts: AlertRow[]; fatigue: FatigueCurve }>("/alerts"),
+  recon: () => req<ReconView>("/recon"),
   brief: () => req<BriefView>("/brief"),
 };
 
@@ -71,6 +74,8 @@ export type WaterfallItem = {
   channel: string;
   currency: string;
   net_minor: number;
+  fees_minor?: number;
+  captured_date?: string | null;
   rungs: Rung[];
 };
 export type WaterfallView = {
@@ -112,14 +117,47 @@ export type Lift = {
   crosses_zero: boolean;
   treatment_mean: number;
   control_mean: number;
+  method?: string;
+  p_value?: number | null;
+};
+export type Placebo = { geo: string; att: number; pre_rmse: number };
+export type SyntheticControl = {
+  treated: string;
+  donors: string[];
+  weights: Record<string, number>;
+  att: number;
+  relative_att: number;
+  pre_rmse: number;
+  synthetic: number[];
+  treated_series: number[];
+  gap: number[];
+  pre_end: number;
+  placebos: Placebo[];
+  p_value: number;
+};
+export type ExperimentDesign = {
+  mde: number;
+  geos_needed: number;
+  n_treatment: number;
+  n_control: number;
+  target_att: number;
+  powered: boolean;
 };
 export type ExperimentsView = {
-  experiment: { experiment_id: string; name: string; state: string; history: string[] } | null;
+  experiment: { experiment_id: string; name: string; state: string; history: string[]; design?: ExperimentDesign } | null;
   geo_lift: Lift | null;
+  mean_diff?: Lift | null;
+  synthetic_control: SyntheticControl | null;
   cuped: { theta: number; raw_mean: number; adjusted_mean: number; raw_var: number; adjusted_var: number } | null;
   did: { did: number; treatment_delta: number; control_delta: number } | null;
   treatment: number[];
   control: number[];
+  geo_series?: Record<string, number[]>;
+  synthetic?: number[];
+  dates?: string[];
+  pre_end?: number;
+  injected_att?: number;
+  design?: ExperimentDesign | null;
 };
 export type PacingRow = {
   campaign_id: string;
@@ -168,6 +206,24 @@ export type BriefView = {
   ledger_count: number;
   last_hash: string;
 };
+export type ReconRow = {
+  date: string;
+  channel: string;
+  spend_minor: number;
+  gmv_minor: number;
+  net_payout_minor: number;
+  fees_minor: number;
+  contribution_minor: number;
+  mer: number | null;
+  unexplained_minor: number;
+};
+export type ReconView = {
+  rows: ReconRow[];
+  totals: ReconRow;
+  by_channel: Record<string, ReconRow>;
+  gap_rows: ReconRow[];
+  gap_threshold_minor: number;
+};
 export type WorkspaceView = {
   brand: string;
   channels: string[];
@@ -182,4 +238,6 @@ export type WorkspaceView = {
   brief: BriefView;
   ingest: { quarantine: { reason: string; path: string; source: string }[] };
   scenarios: ScenariosView;
+  recon?: ReconView;
+  fatigue?: FatigueCurve;
 };

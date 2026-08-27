@@ -8,6 +8,7 @@ import { IngestScreen } from "./screens/Ingest";
 import { LedgerScreen } from "./screens/Ledger";
 import { LoadDemoScreen } from "./screens/LoadDemo";
 import { PacingScreen } from "./screens/Pacing";
+import { ReconScreen } from "./screens/Recon";
 import { ScenariosScreen } from "./screens/Scenarios";
 import { WaterfallScreen } from "./screens/Waterfall";
 
@@ -54,6 +55,8 @@ export default function App() {
         return <IdentityScreen view={view} />;
       case "waterfall":
         return <WaterfallScreen view={view} />;
+      case "recon":
+        return <ReconScreen view={view} />;
       case "experiments":
         return <ExperimentsScreen view={view} />;
       case "pacing":

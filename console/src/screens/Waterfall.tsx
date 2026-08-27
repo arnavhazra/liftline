@@ -1,6 +1,6 @@
 import { useMemo, useState } from "react";
 import type { WorkspaceView } from "../api";
-import { formatRungs, sgd, waterfallHeadline } from "../format";
+import { formatRungs, sgd, waterfallCsv, waterfallHeadline } from "../format";
 
 export function WaterfallScreen({ view }: { view: WorkspaceView | null }) {
   const items = useMemo(() => view?.waterfall.items ?? [], [view]);
@@ -12,12 +12,22 @@ export function WaterfallScreen({ view }: { view: WorkspaceView | null }) {
 
   if (!view) return <p className="lede">Seed the demo first.</p>;
 
+  function download() {
+    const blob = new Blob([waterfallCsv(items)], { type: "text/csv" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = "harbor-waterfall.csv";
+    a.click();
+    URL.revokeObjectURL(url);
+  }
+
   return (
     <section>
       <h1>Waterfall</h1>
       <p className="lede">
-        Workspace net {sgd(view.waterfall.net_payout_minor)}. Click a payout to inspect every fee
-        rung. Gross → commission → shipping → voucher → payment fee → withholding → net.
+        Workspace net {sgd(view.waterfall.net_payout_minor)}. Every payout, every fee rung. Gross →
+        commission → shipping → voucher → payment fee → withholding → net.
       </p>
       <div className="row">
         {Object.entries(view.waterfall.by_channel).map(([ch, minor]) => (
@@ -25,6 +35,9 @@ export function WaterfallScreen({ view }: { view: WorkspaceView | null }) {
             {ch} {sgd(minor)}
           </span>
         ))}
+        <button className="act" type="button" onClick={download}>
+          Download CSV
+        </button>
       </div>
       <table>
         <thead>
@@ -35,7 +48,7 @@ export function WaterfallScreen({ view }: { view: WorkspaceView | null }) {
           </tr>
         </thead>
         <tbody>
-          {items.slice(0, 40).map((item) => (
+          {items.map((item) => (
             <tr
               key={item.order_id}
               className={item.order_id === selected?.order_id ? "sel" : ""}
