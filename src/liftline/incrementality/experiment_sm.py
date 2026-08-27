@@ -28,6 +28,7 @@ class Experiment:
     state: ExperimentState = ExperimentState.DRAFT
     history: list[str] = field(default_factory=lambda: [ExperimentState.DRAFT.value])
     metric: str = "net_payout"
+    design: dict[str, Any] = field(default_factory=dict)
 
     def transition(self, target: ExperimentState) -> None:
         if target not in ALLOWED[self.state]:
@@ -44,4 +45,5 @@ class Experiment:
             "control_geos": self.control_geos,
             "history": list(self.history),
             "metric": self.metric,
+            "design": dict(self.design),
         }

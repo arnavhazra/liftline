@@ -24,6 +24,7 @@ from liftline.incrementality import (
     cuped,
     estimate_did,
     estimate_geo_lift,
+    holdout_design,
     synthetic_control_lift,
 )
 from liftline.ledger import LedgerStore
@@ -296,7 +297,16 @@ def seed_harbor(store: LedgerStore | None = None) -> Workspace:
     ws.covariate = covariate
     ws.pre_t, ws.post_t = ws.treatment[:HARBOR_PRE_END], ws.treatment[HARBOR_PRE_END:]
     ws.pre_c, ws.post_c = ws.control[:HARBOR_PRE_END], ws.control[HARBOR_PRE_END:]
-    exp = Experiment("geo-sg-my", "Harbor SG vs donor pool", ["SG"], list(HARBOR_DONORS))
+    donor_pre: list[float] = []
+    for geo in HARBOR_DONORS:
+        donor_pre.extend(geo_series[geo][:HARBOR_PRE_END])
+    design = holdout_design(
+        donor_pre,
+        n_treatment=1,
+        n_control=len(HARBOR_DONORS),
+        target_att=HARBOR_INJECTED_ATT,
+    )
+    exp = Experiment("geo-sg-my", "Harbor SG vs donor pool", ["SG"], list(HARBOR_DONORS), design=design)
     exp.transition(ExperimentState.RUNNING)
     exp.transition(ExperimentState.COOLDOWN)
     exp.transition(ExperimentState.READOUT)
@@ -433,6 +443,7 @@ def workspace_view(ws: Workspace) -> dict[str, Any]:
             "dates": [_iso(START + timedelta(days=i)) for i in range(len(ws.treatment))],
             "pre_end": HARBOR_PRE_END,
             "injected_att": HARBOR_INJECTED_ATT,
+            "design": ws.experiment.design if ws.experiment else None,
         },
         "pacing": [m.as_dict() for m in ws.machines],
         "scenarios": {
