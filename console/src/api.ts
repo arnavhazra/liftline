@@ -137,9 +137,14 @@ export type ScenarioRow = {
   baseline_net_minor: number;
   scenario_net_minor: number;
   delta_net_minor: number;
-  baseline_lift: number;
-  scenario_lift: number;
-  delta_lift: number;
+  baseline_contribution_minor: number;
+  scenario_contribution_minor: number;
+  delta_contribution_minor: number;
+  baseline_mer: number | null;
+  scenario_mer: number | null;
+  incremental_net_minor: number;
+  icac: number | null;
+  att: number;
 };
 export type ScenariosView = { greedy: { mix: Record<string, number> }; shift: ScenarioRow };
 export type AlertRow = {

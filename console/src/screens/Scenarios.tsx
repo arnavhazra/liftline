@@ -16,7 +16,7 @@ export function ScenariosScreen({
   async function run() {
     const result = await api.runScenario("meta", "shopee", fraction / 100);
     setNote(
-      `${result.requested.name}: Δ net ${sgd(result.requested.delta_net_minor)}, Δ lift ${result.requested.delta_lift.toFixed(3)}`,
+      `${result.requested.name}: Δ contribution ${sgd(result.requested.delta_contribution_minor)}, MER ${result.requested.scenario_mer?.toFixed(3) ?? "n/a"}`,
     );
     onRan();
   }
@@ -27,8 +27,7 @@ export function ScenariosScreen({
     <section>
       <h1>Scenarios</h1>
       <p className="lede">
-        Shift next-period spend Meta → Shopee and replay waterfall + lift. Greedy mix is a repairable
-        baseline, not a solver dump.
+        Shift next-period spend Meta → Shopee and replay waterfall + synthetic-control ATT. Before/after is contribution and MER, not a fake lift.
       </p>
       <div className="row">
         <label>
@@ -62,8 +61,24 @@ export function ScenariosScreen({
               <td>{sgd(shift.delta_net_minor)}</td>
             </tr>
             <tr>
-              <th>Δ lift</th>
-              <td>{shift.delta_lift.toFixed(3)}</td>
+              <th>Baseline contribution</th>
+              <td>{sgd(shift.baseline_contribution_minor)}</td>
+            </tr>
+            <tr>
+              <th>Scenario contribution</th>
+              <td>{sgd(shift.scenario_contribution_minor)}</td>
+            </tr>
+            <tr>
+              <th>Baseline MER</th>
+              <td>{shift.baseline_mer?.toFixed(3) ?? "n/a"}</td>
+            </tr>
+            <tr>
+              <th>Scenario MER</th>
+              <td>{shift.scenario_mer?.toFixed(3) ?? "n/a"}</td>
+            </tr>
+            <tr>
+              <th>iCAC</th>
+              <td>{shift.icac?.toFixed(3) ?? "n/a"}</td>
             </tr>
           </tbody>
         </table>
