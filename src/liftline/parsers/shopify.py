@@ -105,7 +105,14 @@ class ShopifyOrdersParser:
         email_hash = node.get("emailHash") or node.get("customer", {}).get("emailHash")
         phone_hash = node.get("phoneHash") or node.get("customer", {}).get("phoneHash")
         geo = (node.get("shippingAddress") or {}).get("countryCode") or node.get("geo") or "SG"
-
+        if isinstance(node.get("lineItems"), dict):
+            line_count = len(node.get("lineItems", {}).get("edges") or [])
+        else:
+            line_count = int(node.get("lineItemCount") or 0)
+        if refund_minor > gross.minor:
+            result.quarantine_row(
+                self.source, "refund_exceeds_gross", path, node, ParserState.NESTED
+            )
         return {
             "channel": self.source,
             "external_id": str(order_id),
@@ -118,9 +125,7 @@ class ShopifyOrdersParser:
             "email_hash": email_hash,
             "phone_hash": phone_hash,
             "geo": str(geo),
-            "line_count": len(node.get("lineItems", {}).get("edges") or [])
-            if isinstance(node.get("lineItems"), dict)
-            else int(node.get("lineItemCount") or 0),
+            "line_count": line_count,
         }
 
 

@@ -28,6 +28,24 @@ def test_meta_walks_actions_and_quarantines_bad_spend():
     assert any(q.reason == "bad_spend" for q in result.quarantine)
 
 
+def test_meta_quarantines_malformed_date():
+    result = parse_meta(
+        {
+            "data": [
+                {
+                    "campaign_id": "c1",
+                    "date_start": "07/01/2026",
+                    "spend": "1.00",
+                    "actions": [],
+                    "action_values": [],
+                }
+            ]
+        }
+    )
+    assert result.accepted == []
+    assert any(q.reason == "bad_date_start" for q in result.quarantine)
+
+
 def test_shopify_cursor_page_and_refunds():
     result = parse_shopify(_load("shopify_orders.json"))
     assert len(result.accepted) == 1
