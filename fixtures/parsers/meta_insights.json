@@ -1,0 +1,30 @@
+{
+  "data": [
+    {
+      "campaign_id": "12089001",
+      "ad_id": "238801",
+      "date_start": "2026-07-01",
+      "spend": "128.40",
+      "impressions": "18400",
+      "clicks": "410",
+      "reach": "12100",
+      "frequency": "1.52",
+      "actions": [
+        {"action_type": "purchase", "value": "9"},
+        {"action_type": "add_to_cart", "value": "31"}
+      ],
+      "action_values": [
+        {"action_type": "purchase", "value": "612.00"},
+        {"action_type": "add_to_cart", "value": "0"}
+      ]
+    },
+    {
+      "campaign_id": "12089001",
+      "ad_id": "238802",
+      "date_start": "2026-07-01",
+      "spend": "not-a-number",
+      "impressions": "100"
+    }
+  ],
+  "paging": {"cursors": {"after": "cursor_meta_2"}}
+}
