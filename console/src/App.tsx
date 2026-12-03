@@ -93,7 +93,7 @@ export default function App() {
             {TOOL_LABEL[id]}
           </button>
         ))}
-        <p className="status">{busy ? "working…" : view ? "harbor seeded" : "empty workspace"}</p>
+        <p className="status">{busy ? "working…" : view ? "harbor sample loaded" : "empty workspace"}</p>
       </nav>
       <main className="stage">
         {error ? <p className="err">{error}</p> : null}
