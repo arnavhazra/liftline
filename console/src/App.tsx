@@ -31,8 +31,19 @@ export default function App() {
   }, []);
 
   useEffect(() => {
-    void refresh();
-  }, [refresh]);
+    let cancelled = false;
+    api
+      .workspace()
+      .then((workspace) => {
+        if (!cancelled) setView(workspace);
+      })
+      .catch((err: unknown) => {
+        if (!cancelled) setError(err instanceof Error ? err.message : String(err));
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
   const seed = useCallback(async () => {
     setBusy(true);
@@ -93,7 +104,7 @@ export default function App() {
             {TOOL_LABEL[id]}
           </button>
         ))}
-        <p className="status">{busy ? "working…" : view ? "harbor sample loaded" : "empty workspace"}</p>
+        <p className="status">{busy ? "working…" : view ? "Harbor demo workspace loaded" : "empty workspace"}</p>
       </nav>
       <main className="stage">
         {error ? <p className="err">{error}</p> : null}
