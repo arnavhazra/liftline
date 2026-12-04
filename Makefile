@@ -6,16 +6,16 @@ API_PORT ?= 8477
 CONSOLE_PORT ?= 5173
 DATA_DIR ?= $(CURDIR)/.demo-data
 
-.PHONY: venv install lint test cov demo console-install console-test console-build seed clean
+.PHONY: setup dev lint typecheck test eval smoke cov demo console-install console-test console-build seed clean install venv
 
 venv:
-	uv venv --python 3.12 .venv
-	uv pip install --python .venv/bin/python -e ".[dev]"
+	@command -v uv >/dev/null || python3 -m pip install --user uv
+	@UV_BIN=$$(command -v uv 2>/dev/null || echo $$HOME/.local/bin/uv); $$UV_BIN venv --python 3.12 .venv; $$UV_BIN pip install --python .venv/bin/python -e ".[dev]"
 
 install: venv console-install
 
 console-install:
-	cd console && npm install
+	cd console && npm ci
 
 lint:
 	$(RUFF) check src tests
@@ -23,6 +23,20 @@ lint:
 
 test:
 	$(PYTEST) tests
+
+typecheck:
+	cd console && npm run build
+
+eval:
+	$(PYTEST) tests/incrementality/test_known_lift.py
+
+smoke:
+	$(PYTEST) tests/test_demo.py
+	cd console && npm run build
+
+setup: install
+
+dev: demo
 
 cov:
 	$(PYTEST) --cov=src/liftline --cov-report=xml:coverage.xml --cov-report=term-missing tests

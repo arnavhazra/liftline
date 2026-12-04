@@ -25,7 +25,7 @@ export function LoadDemoScreen({
     <section>
       <h1>Load demo</h1>
       <p className="lede">
-        Seed Harbor & Co — synthetic SEA D2C plus Shopee/Lazada, 45 days, four channels. No API keys.
+        Demo mode uses a deterministic Harbor & Co workspace: SEA direct commerce plus Shopee and Lazada, 45 days, four channels. No API keys.
         After seed, open Recon, then a payout on Waterfall, then Experiments for the synthetic-control overlay.
       </p>
       <div className="row">
